@@ -4,7 +4,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from .core import load_documents, merge_documents, render_ini
+from .core import IniParseError, load_documents, merge_documents, render_ini
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -20,12 +20,23 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
-    documents = load_documents(args.inputs)
+    try:
+        documents = load_documents(args.inputs)
+    except OSError as exc:
+        print(f'inimerge: cannot read {exc.filename}: {exc.strerror}', file=sys.stderr)
+        return 2
+    except IniParseError as exc:
+        print(f'inimerge: {exc}', file=sys.stderr)
+        return 1 if args.check else 2
     text = render_ini(merge_documents(documents))
     if args.out is None:
         sys.stdout.write(text)
-    else:
+        return 0
+    try:
         args.out.write_text(text, encoding='utf-8')
+    except OSError as exc:
+        print(f'inimerge: cannot write {exc.filename}: {exc.strerror}', file=sys.stderr)
+        return 2
     return 0
 
 
