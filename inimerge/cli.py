@@ -15,6 +15,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument('inputs', nargs='+', type=Path, metavar='INI')
     parser.add_argument('--out', type=Path, help='write merged output to a file')
     parser.add_argument('--check', action='store_true', help='return exit code 1 on parse errors')
+    parser.add_argument('--version', action='version', version='inimerge 0.1.0')
     return parser
 
 
