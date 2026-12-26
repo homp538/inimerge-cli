@@ -45,6 +45,7 @@ host = local
 - Inline comments after values are treated as part of the value.
 - Section names are case-sensitive.
 - Comments are not preserved in the merged output.
+- Empty files are allowed and leave earlier values untouched.
 
 ## Tests
 
